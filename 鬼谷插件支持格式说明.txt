@@ -1,0 +1,83 @@
+﻿========================================
+鬼谷八荒 自写插件 支持格式说明
+========================================
+目录：E:\game\gui\Mods
+涉及插件：ShuangxiuVideoFix.dll（视频）、LoadingImageFix.dll（图片）
+生成时间：2026-12-17
+========================================
+
+
+【一】ShuangxiuVideoFix.dll —— 双修视频
+
+1. 素材目录
+   E:\game\gui\ModExportData\Shuangxiu\
+   程序会自动在 ModExportData 下查找名字等于 Shuangxiu 的文件夹（不区分大小写，
+   游戏目录改名/移动也不影响），所以文件夹叫 shuangxiu、SHUANGXIU 都能认出来。
+
+2. 文件名白名单（只有这 4 种扩展名会被扫描到）
+   .mp4
+   .webm
+   .mov
+   .avi
+   扩展名不区分大小写（.MP4 也行）。其它格式（.mkv / .flv / .wmv / .m4v / .ts 等）
+   会被直接忽略，不会报错，就是不放。
+
+3. 能否真正播放，取决于 Windows 自带的解码器（Unity VideoPlayer）
+   实际解码走的是 Windows Media Foundation，所以"能扫到"不等于"能放"：
+   - .mp4  H.264 视频 + AAC 音频（推荐，最稳，1080p 无压力）
+   - .webm VP8 / VP9（Unity 自带支持，一般可用）
+   - .mov  H.264 编码通常可用；用 ProRes 或其它专业编码大概率黑屏
+   - .avi  只有装了对应解码器才可能放（Xvid/DivX 常见失败）
+   - 不建议 .mp4 里装 H.265/HEVC 或 AV1，除非系统装了 HEVC 扩展，否则无画面
+   - 建议：1920x1080、30fps、码率 5~15 Mbps、音频 AAC 44.1kHz；
+     竖屏视频也支持，会按真实分辨率重建画面，不会被压扁
+
+4. 播放控制
+   - 目录里多个视频：按文件名自然排序（1、2、3…10，不会 10 排到 2 前面）轮播
+   - 每次播放前重新扫描目录，增删改名不用重启游戏
+   - F8：手动播放 Shuangxiu 里的视频
+   - 滚轮：音量 ±5%（默认 50%）；ESC 或鼠标右键：退出播放
+   - 目录为空时什么也不做，不会留黑屏
+
+
+【二】LoadingImageFix.dll —— 过场 loading 图
+
+1. 素材目录
+   E:\game\gui\ModExportData\LoadingImage\
+   同样不区分大小写，会自动在 ModExportData 下查找（改名成 loadingimage 也认）。
+
+2. 文件名白名单（只有这 3 种扩展名会被扫描到）
+   .png
+   .jpg
+   .jpeg
+   扩展名不区分大小写。其它格式（.bmp / .gif / .webp / .tga / .tif 等）
+   一律忽略，不会被读取。
+
+3. 为什么只支持这三种
+   解码用的是 Unity 的 ImageConversion.LoadImage，它只认 PNG 和 JPEG。
+   BMP/GIF/WEBP 塞进去会解码失败（日志里出现 decode failed），所以直接不进白名单。
+   需要 BMP/GIF 的图，先转成 PNG/JPG 再放。
+
+4. 显示规则
+   - 不需要写 yml，直接把图丢进 LoadingImage 文件夹即可
+   - 多张图按文件名自然排序轮播，一次场景切换换一张
+   - 非 16:9 的图：取最大的居中 16:9 区域显示（等比铺满、不拉伸、无黑边），
+     多余部分裁掉；建议直接给 1920x1080，裁切和缩放都省了
+   - 支持透明通道（PNG 的 alpha 会保留）
+
+5. 快捷键
+   - F7：查看 LoadingImage 文件夹里的图片
+     第一次按打开第 1 张，再按关闭，再按打开第 2 张……依次循环
+     右下角会显示"序号 / 总数  文件名"
+
+
+【三】通用注意事项
+
+1. 全部按"文件名自然排序"轮播，想控制顺序就用数字前缀：
+   01.png、02.png、03.png …… 或者 1、2、3
+2. 两个文件夹都只扫描本层文件，不递归子文件夹（子目录里的图/视频不会被读取）
+3. 素材改动（增、删、改名、换图）不需要重启游戏：
+   视频每次播放前重扫，图片每次进 loading 重扫
+4. 换 dll 本身需要重启游戏（MelonLoader 只在启动时加载）
+5. 排查问题时看日志：E:\game\gui\MelonLoader\Latest.log
+   视频插件打 [SXV]，图片插件打 [LIF]
